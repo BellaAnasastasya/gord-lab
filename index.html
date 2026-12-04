@@ -2773,9 +2773,20 @@ function analyze(options={}){
  const specialEngage=count('engage',['mounted_mobility','global_target_lock','backline_dive','area_lock','area_pull','trap_zone']);
  const antiDive=count('engage',['dash_interrupt','anti_dive_knockback','dash_restriction']);
  const rangedThreat=count('damage',['long_range_poke','area_detonation']);
- const healSources=en.filter(n=>{const h=H.get(n);return h.mechanics.healing.length>0 || trait(h,'H')>0||trait(h,'L')>=2}).length;
- const healNeed=enemyHeal*1.1 + teamHeal*2.0 + selfHeal*1.25 + vamp*1.45 + enemyVamp*.25 + Math.max(0,healSources-1)*.40;
- const shieldNeed=enemyShield*.45 + shields*.65; // Shields are tracked separately from healing; antiheal value is not automatically the same.
+ // Sustain: distinguish healing from durability and predicted item sustain.
+ const sustainOverride={Freya:2.8,Terizla:2.8,Alpha:3,Dyrroth:2.2,Ruby:3.4,'Yu Zhong':3.4,Alucard:3.4,Cici:2.8,Arlott:2.2,Gatotkaca:2.2,Edith:2.2,Julian:2.2,Phoveus:2.2,Sun:2.5,Roger:2.4,Valentina:2,'X.Borg':2.4,Thamuz:3.4,Uranus:3.4,Fredrinn:3.2,Esmeralda:2.6};
+ const sustainProfiles=en.map(n=>{
+  const h=H.get(n),m=h.mechanics.healing;
+  const team=m.some(t=>['team_heal','ally_heal','global_heal'].includes(t))?Math.max(2.8,trait(h,'H')*1.4):0;
+  const self=m.some(t=>['self_sustain','self_heal','self_regen','orb_self_heal','spell_vamp','lifesteal'].includes(t))?Math.max(1.2,trait(h,'S')*1.1):0;
+  const item=trait(h,'L')*.65;
+  const heal=Math.max(self,item,sustainOverride[n]||0)+team;
+  const shield=Math.max(trait(h,'Q')*.65,h.mechanics.protection.some(t=>['shield','self_shield','ally_shield','shield_absorb'].includes(t))?1:0);
+  return {name:n,heal,shield,reason:n==='Terizla'?'prediksi spell vamp dari build (bukan damage reduction)':n==='Freya'?'heal orb, shield dan potensi lifesteal':team?'heal sekutu':self?'heal/regen/vamp tercatat':sustainOverride[n]?'estimasi sustain saat combat':'potensi lifesteal dari build'};
+ });
+ const healSources=sustainProfiles.filter(x=>x.heal>=1.2).length;
+ const healNeed=sustainProfiles.reduce((v,x)=>v+x.heal,0)+Math.max(0,healSources-1)*.25;
+ const shieldNeed=sustainProfiles.reduce((v,x)=>v+x.shield,0);
  const tankNeed=enemyTank*.95 + enemyFront*.35;
  const frontliners=en.filter(n=>{const h=H.get(n);return trait(h,'T')>=2||trait(h,'F')>=3}).length;
  const magicDefRisk=en.reduce((total,n)=>{const h=H.get(n);return total+Math.max(0,trait(h,'T')*.62+trait(h,'F')*.30-.7)},0);
@@ -2802,7 +2813,7 @@ function analyze(options={}){
  const slowNeed=Math.max(0,enemies.reduce((v,x)=>v+(x.access*.55+x.escape*.45)*x.slowFit,0)-allyCC*.2);
  const pokeNeed=enemies.reduce((v,x)=>v+x.poke*.65,0);
  const ccNeed=enemies.reduce((v,x)=>v+x.interrupt,0);
- const hardHeal=healNeed+shieldNeed*.4>=3.4;
+ const hardHeal=healNeed+shieldNeed*.5>=3.4||sustainProfiles.some(x=>x.heal>=2.8);
  const hardDive=diveNeed>=5.2;
  const hardTank=tankNeed>=4.1;
  const hardSlow=slowNeed>=4;
@@ -2816,10 +2827,10 @@ function analyze(options={}){
   const rawCD=cdItem+10, cd=Math.min(cap,rawCD);
   if(cd<40||!ids.some(id=>['crystal','genius','lightning'].includes(id)))return;
   let score=ids.reduce((v,id)=>v+S[id],0)+(cd-40)*2-Math.max(0,rawCD-cap)*1.2;
-  if(hardHeal&&!ids.includes('glow'))score-=55;
+  if(hardHeal&&!ids.includes('glow'))return;
   if(hardTank&&!ids.includes('lantern'))score-=30;
   if(hardDive&&!ids.some(id=>['winter','wings','clock'].includes(id)))score-=35;
-  if(!ids.includes('talisman'))score-=8; // Mana risk, not a mandatory item.
+  if(!ids.includes('talisman'))return; // Core mana/CDR item.
   if(ids.includes('fleeting')&&!ids.includes('lightning'))score-=8;
   if(!best||score>best.score)best={ids,score,cd,rawCD,cdItem,cap};
  }
@@ -2830,19 +2841,33 @@ function analyze(options={}){
  // Ensure early CDR progression.
  if(I[remaining[0]].cd===0&&I[remaining[1]].cd===0){const k=remaining.findIndex(id=>I[id].cd>0);if(k>1)remaining.splice(1,0,...remaining.splice(k,1));}
 
+ // Only urgent antiheal or survival may precede Talisman.
+ const urgent=hardHeal?'glow':hardDive?remaining.find(id=>['winter','wings','clock'].includes(id)):null;
+ const first=urgent&&remaining.includes(urgent)?urgent:'talisman';
+ remaining.splice(remaining.indexOf(first),1);remaining.unshift(first);
+ const ti=remaining.indexOf('talisman');
+ if(ti>1){remaining.splice(ti,1);remaining.splice(1,0,'talisman');}
  const order=[boots,...remaining];
- const diagnostics={healNeed,tankNeed,diveNeed,slowNeed,protection,enemyCC,enemyMagic,enemyPoke,hardHeal,hardDive,hardTank,hardSlow,synergy,ccNeed,pokeNeed};
- const hardLock=en.some(n=>H.get(n).cc.includes('suppress')||H.get(n).mechanics.control.includes('area_lock'));
- const spell=ccNeed>=8&&!hardLock&&diveNeed<5?'Purify':'Flicker';
- return {...best,order,boots,second:order[1],spell,signals:diagnostics,scores:S};
+ const diagnostics={healNeed,tankNeed,diveNeed,slowNeed,protection,enemyCC,enemyMagic,enemyPoke,hardHeal,hardDive,hardTank,hardSlow,synergy,ccNeed,pokeNeed,sustainProfiles};
+ const suppression=en.filter(n=>['Franco','Kaja','Barats'].includes(n)||H.get(n).cc.includes('suppress'));
+ const cleanse=en.filter(n=>!suppression.includes(n)&&H.get(n).cc.some(c=>['freeze','polymorph','stun','knockup','pull','immobilize','taunt','knockback','displacement'].includes(c)));
+ const burstWeights={Harley:4.5,Eudora:2.8,Saber:2.5,Aamon:2.6,Gusion:2.2,Lesley:2.2,Aldous:2.4,Hayabusa:2.4,Kadita:1.8};
+ const burstThreats=en.map(n=>({name:n,value:burstWeights[n]??(heroIntel(n).burst>=3?1.1:0)})).filter(x=>x.value>0);
+ const burstRisk=burstThreats.reduce((v,x)=>v+x.value,0);
+ const cleanseSupport=al.includes('Diggie')?1.7:0;
+ const spellScores={Flicker:3+Math.min(4,diveNeed*.42)+suppression.length*2+Math.min(1.5,pokeNeed*.2)-Math.min(1,protection*.12),Purify:1+cleanse.length*1.65+Math.min(2,cleanse.reduce((v,n)=>v+heroIntel(n).interrupt,0)*.22)-suppression.length*1.5-cleanseSupport,Aegis:1.5+burstRisk*1.25+Math.min(1.4,protection*.15)+enemyCombo*.3-cleanse.length*.65-suppression.length*1.2};
+ const spell=Object.keys(spellScores).sort((a,b)=>spellScores[b]-spellScores[a])[0];
+ const spellReason=spell==='Aegis'?`Counter burst: ${burstThreats.map(x=>x.name).join(', ')||'kombo musuh'}.`:spell==='Purify'?`Counter CC: ${cleanse.join(', ')}.`:suppression.length?`Hindari suppression: ${suppression.join(', ')}.`:'Reposisi dan hindari dive.';
+ const spellTiming=spell==='Aegis'?(en.includes('Harley')?'Hindari kartu S1; shield sebelum burst.':'Sebelum burst masuk.'):spell==='Purify'?'Saat terkena CC, kecuali suppression.':'Sebelum terkunci atau terkena kombo.';
+ return {...best,order,boots,second:order[1],spell,spellReason,spellTiming,spellScores,signals:diagnostics,scores:S};
 
 }
 function noteFor(id,a){
  const s=a.signals;
  const map={
  shoes:'Butuh cooldown awal untuk terus zoning.',arcane:'Draft relatif ringan: fokus tekanan damage awal.',tough:'Banyak ancaman magic dan CC; bantu jaga posisi.',
- talisman:'Opsional: regenerasi mana dan CDR; dipilih jika memberi nilai build terbaik.',
- glow:`Prediksi heal, regen dan spell vamp (${strength(s.healNeed)}); shield dianalisis terpisah.`,
+ talisman:'Core wajib: regenerasi mana dan CDR untuk spam skill; maksimal item ketiga.',
+ glow:`Prediksi sustain: ${s.sustainProfiles.filter(x=>x.heal>=1.2||x.shield>=1).map(x=>`${x.name} (${x.heal>=1.2?x.reason:"shield"})`).join("; ")||"rendah"}. Shield dihitung terpisah.`,
  lantern:`Frontline / HP tebal (${strength(s.tankNeed)}).`,
  ice:`Efektivitas slow terhadap musuh (${strength(s.slowNeed)}); dash tidak otomatis terhenti.`,
  winter:`Ancaman dive / burst ke Gord (${strength(s.diveNeed)}).`,
@@ -2867,6 +2892,14 @@ function tags(a){const s=a.signals,t=[];
  if(!t.length)t.push('Seimbang');
  return t.slice(0,3);
 }
+function spellIcon(name){
+ const urls={
+  Flicker:'https://mlbb-knowledge.vercel.app/_next/image?q=75&url=%2Fmlbb%2Fbattle-spells%2Fflicker.png&w=128',
+  Purify:'https://mlbb-knowledge.vercel.app/_next/image?q=75&url=%2Fmlbb%2Fbattle-spells%2Fpurify.png&w=128',
+  Aegis:'https://mlbb-knowledge.vercel.app/_next/image?q=75&url=%2Fmlbb%2Fbattle-spells%2Faegis.png&w=128'
+ };
+ return `<span class="face" style="width:48px;height:48px"><span class="letters">${esc(name.slice(0,2))}</span><img src="${esc(urls[name])}" alt="${esc(name)}" onerror="this.style.display='none'"></span>`;
+}
 let winterSelected=false;
 function build(shouldScroll=true){
  const standard=analyze();
@@ -2877,7 +2910,7 @@ function build(shouldScroll=true){
  const explain=a.order.map((id,index)=>`<div class="why"><b>${index+1}. ${esc(I[id].name)}</b><span>${esc(noteFor(id,a))}</span></div>`).join('');
  const enemyProfiles=selected.enemy.map(n=>profileChip(n)).join('');
  const allyProfiles=selected.ally.map(n=>profileChip(n)).join('');
- byId('result').innerHTML=`<div class="row-title"><b>Build Item</b>${canWinter?`<button id="winterToggle" class="linkbtn" type="button">${winterSelected?'Tanpa Winter':'Dengan Winter'}</button>`:''}</div><div class="chips"><span class="pill">${a.cd}% CDR · item ${a.cdItem}%</span>${tags(a).map(t=>`<span class="pill">${esc(t)}</span>`).join('')}</div><div class="itemgrid">${a.order.map((id,ix)=>`<div class="item"><span class="num">${ix+1}</span>${images(id)}<b>${esc(I[id].name)}</b><small>${esc(I[id].desc)}</small></div>`).join('')}</div><div class="micro"><b>Emblem:</b> Mage · Inspire / Bargain Hunter / Impure Rage &nbsp; <b>Spell:</b> ${a.spell}</div><details><summary>Kenapa pilih item ini?</summary>${explain}</details><details><summary>Analisis hero (${selected.enemy.length} musuh + ${selected.ally.length} teman)</summary><div class="tiny-head">Musuh</div>${enemyProfiles||'<div class="tip">Belum ada hero.</div>'}<div class="tiny-head">Teman</div>${allyProfiles||'<div class="tip">Belum ada hero.</div>'}<div class="tip">Mekanik skill dicatat terpisah dari bobot perkiraan. Bukan pembacaan item musuh secara langsung; rank tier lama tidak otomatis menjadi win rate patch terbaru.</div></details><details><summary>Synergy & counter draft</summary>${a.signals.synergy.map(x=>`<div class="why">${esc(x)}</div>`).join('')||'Belum ada interaksi khusus.'}</details><div class="tip">${canWinter?(winterSelected?'Mode dengan Winter Crown. ':'Mode tanpa Winter Crown; opsi Winter tersedia karena ancaman dive tinggi. '):'Mode tanpa Winter Crown. '}Magic Boots wajib. Talisman opsional. ${a.order.includes('talisman')?'Mana sustain diprioritaskan.':'Tanpa Talisman: kelola mana dan manfaatkan Impure Rage.'} Prediksi berdasarkan draft Original Server 2.2.23, bukan kejadian atau item langsung dalam match.</div>`;
+ byId('result').innerHTML=`<div class="row-title"><b>Build Item</b>${canWinter?`<button id="winterToggle" class="linkbtn" type="button">${winterSelected?'Tanpa Winter':'Dengan Winter'}</button>`:''}</div><div class="chips"><span class="pill">${a.cd}% CDR · item ${a.cdItem}%</span>${tags(a).map(t=>`<span class="pill">${esc(t)}</span>`).join('')}</div><div class="itemgrid">${a.order.map((id,ix)=>`<div class="item"><span class="num">${ix+1}</span>${images(id)}<b>${esc(I[id].name)}</b><small>${esc(I[id].desc)}</small></div>`).join('')}</div><div class="micro"><b>Emblem:</b> Mage · Inspire / Bargain Hunter / Impure Rage</div><div class="profile" style="display:flex;align-items:center;gap:10px">${spellIcon(a.spell)}<div><b>Battle Spell: ${esc(a.spell)}</b><p>${esc(a.spellReason)}</p><p><b>Timing:</b> ${esc(a.spellTiming)}</p></div></div><details><summary>Kenapa pilih item ini?</summary>${explain}</details><details><summary>Analisis hero (${selected.enemy.length} musuh + ${selected.ally.length} teman)</summary><div class="tiny-head">Musuh</div>${enemyProfiles||'<div class="tip">Belum ada hero.</div>'}<div class="tiny-head">Teman</div>${allyProfiles||'<div class="tip">Belum ada hero.</div>'}<div class="tip">Mekanik skill dicatat terpisah dari bobot perkiraan. Bukan pembacaan item musuh secara langsung; rank tier lama tidak otomatis menjadi win rate patch terbaru.</div></details><details><summary>Synergy & counter draft</summary>${a.signals.synergy.map(x=>`<div class="why">${esc(x)}</div>`).join('')||'Belum ada interaksi khusus.'}</details><div class="tip">${canWinter?(winterSelected?'Mode dengan Winter Crown. ':'Mode tanpa Winter Crown; opsi Winter tersedia karena ancaman dive tinggi. '):'Mode tanpa Winter Crown. '}Magic Boots wajib. Talisman wajib maksimal item ketiga. Mana sustain diprioritaskan. Prediksi berdasarkan draft Original Server 2.2.23, bukan kejadian atau item langsung dalam match.</div>`;
  if(canWinter)byId('winterToggle').onclick=()=>{winterSelected=!winterSelected;build(false);};
  if(shouldScroll)byId('result').scrollIntoView({behavior:'smooth',block:'start'});
  return a;
