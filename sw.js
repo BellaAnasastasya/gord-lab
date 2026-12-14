@@ -1,5 +1,5 @@
-const CACHE = 'gord-lab-v13.4-sustain-shield-3';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const CACHE = 'gord-lab-v14.1-20261214';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './database-hero.json', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
 });
