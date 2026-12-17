@@ -84,7 +84,7 @@ function heroIntel(n){
  return profile;
 }
 function analyze(options={}){
- const excludeWinter=!!options.excludeWinter;
+ const excludeWinter=!options.forceWinter;
 
  const en=selected.enemy,al=selected.ally;
  const enemyHeal=sum(en,'H'),enemySustain=sum(en,'S'),enemyVamp=sum(en,'L'),enemyShield=sum(en,'Q');
@@ -266,8 +266,9 @@ function analyze(options={}){
  };
  const candidates=Object.keys(S).filter(id=>!(excludeWinter&&id==='winter'));
  let best=null;
- function evaluate(ids){
-  const cdItem=I.shoes.cd+ids.reduce((v,id)=>v+I[id].cd,0);
+ function evaluate(ids,withBoots=true){
+  if(options.forceWinter&&!ids.includes('winter'))return;
+  const cdItem=(withBoots?I.shoes.cd:0)+ids.reduce((v,id)=>v+I[id].cd,0);
   const cap=40+(ids.includes('talisman')?(I.talisman.parameters?.cdrCapBonusPct??5):0);
   const rawCD=cdItem+emblemPlan({hardSurvival}).cd, cd=Math.min(cap,rawCD);
   if(!ids.some(id=>['crystal','genius','lightning'].includes(id)))return;
@@ -308,7 +309,16 @@ function analyze(options={}){
  remaining.splice(remaining.indexOf(first),1);remaining.unshift(first);
  const ti=remaining.indexOf('talisman');
  if(ti>1){remaining.splice(ti,1);remaining.splice(1,0,'talisman');}
- const order=[boots,...remaining];
+ let order=[boots,...remaining];
+ if(options.sellBoots){
+  const normalBest=best;
+  best=null;
+  for(const id of candidates){
+   if(!remaining.includes(id))evaluate([...remaining,id],false);
+  }
+  if(best)order=[...remaining,best.ids[best.ids.length-1]];
+  else best=normalBest;
+ }
  const diagnostics={
   healNeed,rawHealNeed,antihealCoverage,shieldNeed,
   tankNeed,penetrationNeed,reductionRisk,damageRisk,
@@ -376,17 +386,16 @@ function emblemPlan(signals){
 }
 function statText(stats){return Object.entries(stats||{}).map(([k,v])=>`${k}: ${v}`).join(' · ');}
 let winterSelected=false;
+let bootsSold=false;
 function build(shouldScroll=true){
- const standard=analyze();
- const canWinter=standard.order.includes('winter');
- if(!canWinter)winterSelected=false;
- const a=canWinter&&winterSelected?standard:analyze({excludeWinter:true});
+ const a=analyze({forceWinter:winterSelected,sellBoots:bootsSold});
  const images=id=>face(I[id].imgs,I[id].name);
  const explain=a.order.map((id,index)=>`<div class="why"><b>${index+1}. ${esc(I[id].name)}</b><span>${esc(noteFor(id,a))}</span><span>${esc(statText(I[id].stats))} · ${esc(I[id].effect??"Efek belum tercatat")}</span></div>`).join('');
  const enemyProfiles=selected.enemy.map(n=>profileChip(n)).join('');
  const allyProfiles=selected.ally.map(n=>profileChip(n)).join('');
- byId('result').innerHTML=`<div class="row-title"><b>Build Item</b>${canWinter?`<button id="winterToggle" class="linkbtn" type="button">${winterSelected?'Tanpa Winter':'Dengan Winter'}</button>`:''}</div><div class="chips"><span class="pill">CDR: ${a.cd}%${a.cd<40?" (target 40% tidak tercapai)":""}</span>${tags(a).map(t=>`<span class="pill">${esc(t)}</span>`).join('')}</div><div class="itemgrid">${a.order.map((id,ix)=>`<div class="item"><span class="num">${ix+1}</span>${images(id)}<b>${esc(I[id].name)}</b><small>${esc(I[id].desc)}</small></div>`).join('')}</div><div class="micro"><b>Emblem:</b> ${esc(a.emblem.name)} · ${esc(a.emblem.names.join(" / "))}</div><div class="profile" style="display:flex;align-items:center;gap:10px">${spellIcon(a.spell)}<div><b>Battle Spell: ${esc(a.spell)}</b><p>${a.spell==='Aegis'?'Lindungi diri dari burst.':a.spell==='Purify'?'Lepas CC yang dapat dibersihkan.':'Reposisi dan hindari dive.'}</p><details><summary>Baca lengkap</summary><p>${esc(a.spellReason)}</p><p>CD dasar: ${esc(CORE.spell.spells[a.spell.toLowerCase()].cooldownSec)} detik · ${esc(CORE.spell.spells[a.spell.toLowerCase()].effect??"Efek belum tercatat")}</p><p><b>Timing:</b> ${esc(a.spellTiming)}</p></details></div></div><details><summary>Atribut emblem & talent (Core)</summary><p>${esc(statText(CORE.emblem.emblems.mage.maxLevelStats))}</p>${a.emblem.ids.map(id=>`<p><b>${esc(CORE.emblem.talents[id].name)}</b>: ${esc(statText(CORE.emblem.talents[id].parameters)||"Parameter belum tercatat")}</p>`).join('')}</details><details><summary>Kenapa pilih item ini?</summary>${explain}</details><details><summary>Analisis hero (${selected.enemy.length} musuh + ${selected.ally.length} teman)</summary><div class="tiny-head">Musuh</div>${enemyProfiles||'<div class="tip">Belum ada hero.</div>'}<div class="tiny-head">Teman</div>${allyProfiles||'<div class="tip">Belum ada hero.</div>'}<div class="tip">Mekanik skill dicatat terpisah dari bobot perkiraan. Bukan pembacaan item musuh secara langsung; rank tier lama tidak otomatis menjadi win rate patch terbaru.</div></details><details><summary>Synergy & counter draft</summary>${a.signals.synergy.map(x=>`<div class="why">${esc(x)}</div>`).join('')||'Belum ada interaksi khusus.'}</details><div class="tip">${canWinter?(winterSelected?'Mode dengan Winter Crown. ':'Mode tanpa Winter Crown; opsi Winter tersedia karena ancaman dive tinggi. '):'Mode tanpa Winter Crown. '}Magic Boots wajib. Talisman wajib maksimal item ketiga. Mana sustain diprioritaskan. Prediksi berdasarkan draft Original Server ${esc(DATA.patch)}, bukan kejadian atau item langsung dalam match.</div>`;
- if(canWinter)byId('winterToggle').onclick=()=>{winterSelected=!winterSelected;build(false);};
+ byId('result').innerHTML=`<div class="row-title"><b>Build Item</b><div style="display:flex;align-items:center;white-space:nowrap"><button id="winterToggle" class="linkbtn" type="button" aria-pressed="${winterSelected}" style="color:${winterSelected?'var(--gold)':'var(--blue)'}">Winter</button><span class="tiny">|</span><button id="bootsToggle" class="linkbtn" type="button" aria-pressed="${bootsSold}">${bootsSold?'Pakai sepatu':'Jual sepatu'}</button></div></div><div class="chips"><span class="pill">CDR: ${a.cd}%${a.cd<40?" (target 40% tidak tercapai)":""}</span>${tags(a).map(t=>`<span class="pill">${esc(t)}</span>`).join('')}</div><div class="itemgrid">${a.order.map((id,ix)=>`<div class="item"><span class="num">${ix+1}</span>${images(id)}<b>${esc(I[id].name)}</b><small>${esc(I[id].desc)}</small></div>`).join('')}</div><div class="micro"><b>Emblem:</b> ${esc(a.emblem.name)} · ${esc(a.emblem.names.join(" / "))}</div><div class="profile" style="display:flex;align-items:center;gap:10px">${spellIcon(a.spell)}<div><b>Battle Spell: ${esc(a.spell)}</b><p>${a.spell==='Aegis'?'Lindungi diri dari burst.':a.spell==='Purify'?'Lepas CC yang dapat dibersihkan.':'Reposisi dan hindari dive.'}</p><details><summary>Baca lengkap</summary><p>${esc(a.spellReason)}</p><p>CD dasar: ${esc(CORE.spell.spells[a.spell.toLowerCase()].cooldownSec)} detik · ${esc(CORE.spell.spells[a.spell.toLowerCase()].effect??"Efek belum tercatat")}</p><p><b>Timing:</b> ${esc(a.spellTiming)}</p></details></div></div><details><summary>Atribut emblem & talent (Core)</summary><p>${esc(statText(CORE.emblem.emblems.mage.maxLevelStats))}</p>${a.emblem.ids.map(id=>`<p><b>${esc(CORE.emblem.talents[id].name)}</b>: ${esc(statText(CORE.emblem.talents[id].parameters)||"Parameter belum tercatat")}</p>`).join('')}</details><details><summary>Kenapa pilih item ini?</summary>${explain}</details><details><summary>Analisis hero (${selected.enemy.length} musuh + ${selected.ally.length} teman)</summary><div class="tiny-head">Musuh</div>${enemyProfiles||'<div class="tip">Belum ada hero.</div>'}<div class="tiny-head">Teman</div>${allyProfiles||'<div class="tip">Belum ada hero.</div>'}<div class="tip">Mekanik skill dicatat terpisah dari bobot perkiraan. Bukan pembacaan item musuh secara langsung; rank tier lama tidak otomatis menjadi win rate patch terbaru.</div></details><details><summary>Synergy & counter draft</summary>${a.signals.synergy.map(x=>`<div class="why">${esc(x)}</div>`).join('')||'Belum ada interaksi khusus.'}</details><div class="tip">${winterSelected?'Mode dengan Winter Crown. ':'Mode tanpa Winter Crown. '}${bootsSold?'Sepatu dijual untuk item late game. ':'Magic Boots wajib saat build normal. '}Talisman wajib maksimal item ketiga. Mana sustain diprioritaskan. Prediksi berdasarkan draft Original Server ${esc(DATA.patch)}, bukan kejadian atau item langsung dalam match.</div>`;
+ if(byId('winterToggle'))byId('winterToggle').onclick=()=>{winterSelected=!winterSelected;build(false);};
+ if(byId('bootsToggle'))byId('bootsToggle').onclick=()=>{bootsSold=!bootsSold;build(false);};
  if(shouldScroll)byId('result').scrollIntoView({behavior:'smooth',block:'start'});
  return a;
 }
@@ -399,6 +408,7 @@ function profileChip(name){
 }
 function autoBuild(){
  winterSelected=false;
+ bootsSold=false;
  if(!selected.enemy.length&&!selected.ally.length){
 
   byId('result').innerHTML='<div class="empty">Pilih hero musuh atau teman untuk melihat build otomatis.</div>';
