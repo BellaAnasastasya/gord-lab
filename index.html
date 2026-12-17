@@ -57,7 +57,14 @@ const heroUrls=name=>{
   "Yi Sun-shin":"yi_sun-shin"
  };
  const filename=special[name]||heroSlug(name).replaceAll('-','_');
+ const custom={
+  "Dori":[
+   "https://wsrv.nl/?output=webp&q=75&url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_38_1258_1%2F100_85508d0fc419b16bc58e9e52db4ff44f.png&w=256&we=",
+   "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_38_1258_1/100_85508d0fc419b16bc58e9e52db4ff44f.png"
+  ]
+ };
  return [
+  ...(custom[name]||[]),
   `https://raw.githubusercontent.com/Ceplin03/database-mlbb.Mobile-Legends-Bang-Bang/master/images-hero/${filename}.png`,
   `https://mlbbhub.com/images/heroes/${heroSlug(name)}.png`
  ];
