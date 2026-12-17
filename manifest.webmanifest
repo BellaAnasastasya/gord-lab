@@ -1,6 +1,6 @@
 {
   "id": "./",
-  "name": "Gord Lab V14.0",
+  "name": "Gord Lab V14.2",
   "short_name": "Gord Lab",
   "description": "Generator build Gord berdasarkan draft hero, bisa offline setelah aset tersimpan.",
   "start_url": "./index.html",

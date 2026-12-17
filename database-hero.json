@@ -228,7 +228,13 @@
       "innate": false,
       "coverage": 0
     },
-    "dataVersion": "V14.0"
+    "dataVersion": "V14.2",
+    "patchChange": {
+      "version": "2.2.38",
+      "status": "BUFF",
+      "summary": "S1 base 200–450 → 200–550.",
+      "date": "2026-12-16"
+    }
   },
   "Alice": {
     "mobility": 2,
@@ -313,7 +319,13 @@
       "innate": false,
       "coverage": 0
     },
-    "dataVersion": "V14.0"
+    "dataVersion": "V14.2",
+    "patchChange": {
+      "version": "2.2.38",
+      "status": "BUFF",
+      "summary": "S2 base 350–550 → 300–650; S3 base 500/600/700 → 475/650/950, bonus extra HP 20% → 15%.",
+      "date": "2026-12-16"
+    }
   },
   "Alpha": {
     "mobility": 2,
@@ -399,7 +411,13 @@
       "innate": false,
       "coverage": 0
     },
-    "dataVersion": "V14.0"
+    "dataVersion": "V14.2",
+    "patchChange": {
+      "version": "2.2.38",
+      "status": "FIX",
+      "summary": "Perbaikan arah atau lokasi jatuh skill saat cast beruntun.",
+      "date": "2026-12-16"
+    }
   },
   "Alucard": {
     "mobility": 2,
@@ -557,7 +575,13 @@
       "innate": false,
       "coverage": 0
     },
-    "dataVersion": "V14.0"
+    "dataVersion": "V14.2",
+    "patchChange": {
+      "version": "2.2.38",
+      "status": "ADJ",
+      "summary": "Saat S3 menempel, ikon minimap Angela hilang dan target sekutu mendapat marker.",
+      "date": "2026-12-16"
+    }
   },
   "Argus": {
     "mobility": 2,
@@ -642,7 +666,13 @@
       "innate": false,
       "coverage": 0
     },
-    "dataVersion": "V14.0"
+    "dataVersion": "V14.2",
+    "patchChange": {
+      "version": "2.2.38",
+      "status": "BUFF",
+      "summary": "S2 base 120–180 → 130–280, scaling total PA 100% → 80%; S3 base maksimum 600 → 700.",
+      "date": "2026-12-16"
+    }
   },
   "Arlott": {
     "mobility": 3,
@@ -727,7 +757,13 @@
       "innate": false,
       "coverage": 0
     },
-    "dataVersion": "V14.0"
+    "dataVersion": "V14.2",
+    "patchChange": {
+      "version": "2.2.38",
+      "status": "BUFF",
+      "summary": "S2 base 135–285 → 135–310, regen early-mid turun; S3 base 400/600/800 → 325/475/725, total PA 80% → 100%.",
+      "date": "2026-12-16"
+    }
   },
   "Atlas": {
     "mobility": 2,
@@ -1335,7 +1371,13 @@
       "innate": false,
       "coverage": 0
     },
-    "dataVersion": "V14.0"
+    "dataVersion": "V14.2",
+    "patchChange": {
+      "version": "2.2.38",
+      "status": "NERF",
+      "summary": "S1 oil mid turun, detonasi scaling total PA 180% → 150%; S3 impact maksimum 200 → 240, ledakan 300 → 360. Perbaikan arah/lokasi skill saat cast beruntun.",
+      "date": "2026-12-16"
+    }
   },
   "Baxia": {
     "mobility": 3,
@@ -1663,7 +1705,13 @@
       "innate": false,
       "coverage": 0
     },
-    "dataVersion": "V14.0"
+    "dataVersion": "V14.2",
+    "patchChange": {
+      "version": "2.2.38",
+      "status": "BUFF",
+      "summary": "S1 shadow base 200–400 → 200–500, slash mid turun; S3 base 1560/1820/2080 → 1560/1885/2405.",
+      "date": "2026-12-16"
+    }
   },
   "Brody": {
     "mobility": 1,
@@ -2282,7 +2330,13 @@
       "innate": false,
       "coverage": 0
     },
-    "dataVersion": "V14.0"
+    "dataVersion": "V14.2",
+    "patchChange": {
+      "version": "2.2.38",
+      "status": "BUFF",
+      "summary": "Pasif 180% total PA → 100 + 16×level + 120% total PA; S1 base 180–280 → 165–340; S3 memakai total PA 160%/200% untuk tendangan/kejar, base turun.",
+      "date": "2026-12-16"
+    }
   },
   "Cici": {
     "mobility": 2,
@@ -2355,7 +2409,13 @@
       "innate": false,
       "coverage": 0
     },
-    "dataVersion": "V14.0"
+    "dataVersion": "V14.2",
+    "patchChange": {
+      "version": "2.2.38",
+      "status": "NERF",
+      "summary": "S1 base 65–90 → 65–100, bonus HP target 3.5–5% → 3–5.5%; S3 rasio hit kedua single target 25/35/45% → 25/32.5/45%.",
+      "date": "2026-12-16"
+    }
   },
   "Claude": {
     "mobility": 3,
@@ -2744,7 +2804,13 @@
       "innate": false,
       "coverage": 0
     },
-    "dataVersion": "V14.0"
+    "dataVersion": "V14.2",
+    "patchChange": {
+      "version": "2.2.38",
+      "status": "ADJ",
+      "summary": "Pasif circle 152–180% PA → 100+25×level+75% PA; heal 7.2–10% → 5–12% HP; S1 backswing lebih singkat, enhanced projectile lebih cepat; base 240–520 → 200–480, PA 60% → 70%.",
+      "date": "2026-12-16"
+    }
   },
   "Edith": {
     "mobility": 2,
@@ -2829,7 +2895,13 @@
       "innate": false,
       "coverage": 0
     },
-    "dataVersion": "V14.0"
+    "dataVersion": "V14.2",
+    "patchChange": {
+      "version": "2.2.38",
+      "status": "BUFF",
+      "summary": "S1 base 225–450 → 210–515; basic attack S3 base 35/50/65 +75% total PA → 130/160/210 tanpa scaling PA, scaling magic tetap 25%; shield maksimum 650 → 750.",
+      "date": "2026-12-16"
+    }
   },
   "Esmeralda": {
     "mobility": 2,
@@ -2902,7 +2974,13 @@
       "innate": false,
       "coverage": 0
     },
-    "dataVersion": "V14.0"
+    "dataVersion": "V14.2",
+    "patchChange": {
+      "version": "2.2.38",
+      "status": "BUFF",
+      "summary": "S2 base physical 240–440 → 220–495, magic 300–550 → 280–605; S3 kedua tipe base maksimum 650 → 750. Perbaikan arah/lokasi skill saat cast beruntun.",
+      "date": "2026-12-16"
+    }
   },
   "Estes": {
     "mobility": 0,
@@ -3462,7 +3540,13 @@
       "innate": false,
       "coverage": 0
     },
-    "dataVersion": "V14.0"
+    "dataVersion": "V14.2",
+    "patchChange": {
+      "version": "2.2.38",
+      "status": "ADJ",
+      "summary": "Role Fighter / Tank → Tank / Fighter.",
+      "date": "2026-12-16"
+    }
   },
   "Freya": {
     "mobility": 2,
@@ -3559,7 +3643,13 @@
       "innate": false,
       "coverage": 0
     },
-    "dataVersion": "V14.0"
+    "dataVersion": "V14.2",
+    "patchChange": {
+      "version": "2.2.38",
+      "status": "ADJ",
+      "summary": "S2 base 150–300 → 130–305; S3 base maksimum 550 → 600; enhanced basic maksimum 200 → 240, PA 70% → 60%.",
+      "date": "2026-12-16"
+    }
   },
   "Gatotkaca": {
     "mobility": 2,
@@ -3644,7 +3734,13 @@
       "innate": false,
       "coverage": 0
     },
-    "dataVersion": "V14.0"
+    "dataVersion": "V14.2",
+    "patchChange": {
+      "version": "2.2.38",
+      "status": "FIX",
+      "summary": "Perbaikan arah atau lokasi jatuh skill saat cast beruntun.",
+      "date": "2026-12-16"
+    }
   },
   "Gloo": {
     "mobility": 2,
@@ -4072,7 +4168,13 @@
       "innate": false,
       "coverage": 0
     },
-    "dataVersion": "V14.0"
+    "dataVersion": "V14.2",
+    "patchChange": {
+      "version": "2.2.38",
+      "status": "BUFF",
+      "summary": "S1 base 300–525 → 280–605; total base S3 880/1100/1320 → 880/1210/1760.",
+      "date": "2026-12-16"
+    }
   },
   "Gusion": {
     "mobility": 3,
@@ -5129,7 +5231,13 @@
       "innate": false,
       "coverage": 0
     },
-    "dataVersion": "V14.0"
+    "dataVersion": "V14.2",
+    "patchChange": {
+      "version": "2.2.38",
+      "status": "BUFF",
+      "summary": "S1 per hit base 135–260 → 115–265, total PA 30% → 50%; S3 base maksimum 600 → 700.",
+      "date": "2026-12-16"
+    }
   },
   "Johnson": {
     "mobility": 3,
@@ -5748,7 +5856,13 @@
       "innate": false,
       "coverage": 0
     },
-    "dataVersion": "V14.0"
+    "dataVersion": "V14.2",
+    "patchChange": {
+      "version": "2.2.38",
+      "status": "NERF",
+      "summary": "Pasif enhanced hit ketiga base 120 → 100, regen 12% → (9+0.2×level)% Max HP; S1 base 200–450 → 150–400.",
+      "date": "2026-12-16"
+    }
   },
   "Karina": {
     "mobility": 3,
@@ -6078,7 +6192,13 @@
       "innate": false,
       "coverage": 0
     },
-    "dataVersion": "V14.0"
+    "dataVersion": "V14.2",
+    "patchChange": {
+      "version": "2.2.38",
+      "status": "ADJ",
+      "summary": "Enhanced basic attack dikonsumsi saat digunakan, bukan setelah damage.",
+      "date": "2026-12-16"
+    }
   },
   "Kimmy": {
     "mobility": 2,
@@ -6151,7 +6271,13 @@
       "innate": false,
       "coverage": 0
     },
-    "dataVersion": "V14.0"
+    "dataVersion": "V14.2",
+    "patchChange": {
+      "version": "2.2.38",
+      "status": "FIX",
+      "summary": "Perbaikan arah atau lokasi jatuh skill saat cast beruntun.",
+      "date": "2026-12-16"
+    }
   },
   "Lancelot": {
     "mobility": 3,
@@ -6167,8 +6293,8 @@
     "untargetable": true,
     "dashHeavy": true,
     "movement": "dash/lompatan",
-    "threat": "Dash reset dan invulnerability singkat pada kombo",
-    "response": "Tunggu skill kebal damage habis; jangan beri jalur melalui minion",
+    "threat": "Dash reset dan invulnerability singkat; CD S1/S3 lebih pendek.",
+    "response": "Simpan stun untuk akhir invulnerability; jangan anggap jendela aman sepanjang patch lama.",
     "ally": "Pickoff dan flank",
     "phase": "mid/teamfight (perkiraan)",
     "review": "Profil taktis, belum audit skill lengkap",
@@ -6224,7 +6350,13 @@
       "innate": false,
       "coverage": 0
     },
-    "dataVersion": "V14.0"
+    "dataVersion": "V14.2",
+    "patchChange": {
+      "version": "2.2.38",
+      "status": "BUFF",
+      "summary": "Pasif hanya memperkuat skill/basic attack; CD S1 14–10 → 10–8 detik, S2 base maksimum 370 → 420; CD S3 36–28 → 27–21 detik, base early 350 → 300.",
+      "date": "2026-12-16"
+    }
   },
   "Lapu-Lapu": {
     "mobility": 2,
@@ -6321,7 +6453,13 @@
       "innate": false,
       "coverage": 0
     },
-    "dataVersion": "V14.0"
+    "dataVersion": "V14.2",
+    "patchChange": {
+      "version": "2.2.38",
+      "status": "BUFF",
+      "summary": "S1 base 140–265 → 130–305, enhanced 250–400 → 230–480; S3 lompatan maksimum 500 → 600, tebasan awal 545 → 680, terakhir 720 → 880.",
+      "date": "2026-12-16"
+    }
   },
   "Layla": {
     "mobility": 1,
@@ -6844,7 +6982,13 @@
       "innate": false,
       "coverage": 0
     },
-    "dataVersion": "V14.0"
+    "dataVersion": "V14.2",
+    "patchChange": {
+      "version": "2.2.38",
+      "status": "BUFF",
+      "summary": "S1 Pulverize base 400–800 → 500–800; durasi enhanced S2 diperbaiki.",
+      "date": "2026-12-16"
+    }
   },
   "Lunox": {
     "mobility": 2,
@@ -7016,7 +7160,13 @@
       "innate": false,
       "coverage": 0
     },
-    "dataVersion": "V14.0"
+    "dataVersion": "V14.2",
+    "patchChange": {
+      "version": "2.2.38",
+      "status": "FIX",
+      "summary": "Perbaikan arah atau lokasi jatuh skill saat cast beruntun.",
+      "date": "2026-12-16"
+    }
   },
   "Lylia": {
     "mobility": 2,
@@ -7288,8 +7438,8 @@
     "untargetable": false,
     "dashHeavy": true,
     "movement": "dash/lompatan",
-    "threat": "Dash S2 dapat reset saat kehilangan bar HP; ulti stun target dan knockback sekitar; heal wound berkurang",
-    "response": "Kite setelah dash; perhatikan reset dan jendela ultimate",
+    "threat": "Dash S2 tanpa reset saat kehilangan bar HP; S3 stun 0.5 detik; Feral tanpa Resilience.",
+    "response": "Kite setelah dash; simpan jarak dari stun dan knockback, tidak perlu mengantisipasi reset bar HP.",
     "ally": "Frontline dan tekanan target dekat",
     "phase": "mid/teamfight (perkiraan)",
     "review": "Audit parsial referensi 2.2.23 / 02-12-2026; detail interaksi CC dan skor belum uji in-game",
@@ -7314,12 +7464,13 @@
         "interruptsChannel": true,
         "purifiable": true,
         "blocksFlicker": true,
-        "ccDuration": null,
+        "ccDuration": 0.5,
         "ccRange": "menengah",
         "ccReliability": 0.84,
         "weight": 1.2,
         "condition": "situasional",
-        "confidence": "heuristik per tipe; durasi belum diverifikasi"
+        "confidence": "Durasi patch 2.2.38; reliabilitas heuristik",
+        "skill": "S3"
       },
       {
         "type": "knockback",
@@ -7338,12 +7489,13 @@
         "interruptsChannel": false,
         "purifiable": true,
         "blocksFlicker": false,
-        "ccDuration": null,
+        "ccDuration": 1.5,
         "ccRange": "menengah",
         "ccReliability": 0.84,
         "weight": 0.12,
         "condition": "situasional",
-        "confidence": "heuristik per tipe; durasi belum diverifikasi"
+        "confidence": "Durasi patch 2.2.38; reliabilitas heuristik",
+        "skill": "S2"
       }
     ],
     "damageProfile": {
@@ -7370,7 +7522,13 @@
       "innate": false,
       "coverage": 0
     },
-    "dataVersion": "V14.0"
+    "dataVersion": "V14.2",
+    "patchChange": {
+      "version": "2.2.38",
+      "status": "NERF",
+      "summary": "Feral tidak didapat dari creep; skill memecah Wound dan memberi Wound ke minion; enhanced hit 3 → 2; heal menjadi 100+100×level (50% pada nonhero); Resilience dihapus, MS Feral tetap 15%, AS 60%; S1 bonus minion dihapus, PA 55% → 80%; S2 tidak reset saat bar HP hilang, slow 50%/1s → 30%/1.5s; S3 stun 1 → 0.5s, scaling extra HP 50% → total PA 120%.",
+      "date": "2026-12-16"
+    }
   },
   "Mathilda": {
     "mobility": 3,
@@ -7471,8 +7629,8 @@
     "untargetable": false,
     "dashHeavy": true,
     "movement": "dash/lompatan",
-    "threat": "Boneka transfer damage; barrier knockback pada musuh yang mendekat",
-    "response": "Serang dari luar barrier; jangan berdempetan dekat boneka",
+    "threat": "Boneka transfer damage, barrier knockback; S1/S2 lebih sering tersedia.",
+    "response": "Hindari area boneka dan barrier; perhatikan reposition lebih sering.",
     "ally": "Barrier knockback untuk peel melee; tidak memblokir semua serangan jarak jauh",
     "phase": "mid/teamfight (perkiraan)",
     "review": "Audit referensi 2.2.23 / 02-12-2026; skor estimasi, belum uji in-game",
@@ -7542,7 +7700,13 @@
       "innate": false,
       "coverage": 0
     },
-    "dataVersion": "V14.0"
+    "dataVersion": "V14.2",
+    "patchChange": {
+      "version": "2.2.38",
+      "status": "BUFF",
+      "summary": "CD S1 5–3.5 → 4–2.5 detik; S2 9–6 → 7.5–6 detik; bonus sebelumnya khusus Mythical Honor berlaku semua rank.",
+      "date": "2026-12-16"
+    }
   },
   "Minotaur": {
     "mobility": 2,
@@ -7724,7 +7888,13 @@
       "innate": false,
       "coverage": 0
     },
-    "dataVersion": "V14.0"
+    "dataVersion": "V14.2",
+    "patchChange": {
+      "version": "2.2.38",
+      "status": "BUFF",
+      "summary": "Pasif detonasi base 400 → 300 + 20×level, bonus 6% HP sendiri tetap; S2 base maksimum 200 → 250.",
+      "date": "2026-12-16"
+    }
   },
   "Miya": {
     "mobility": 2,
@@ -8149,7 +8319,13 @@
       "innate": false,
       "coverage": 0
     },
-    "dataVersion": "V14.0"
+    "dataVersion": "V14.2",
+    "patchChange": {
+      "version": "2.2.38",
+      "status": "BUFF",
+      "summary": "Skill mengenai hero/summon memberi 2 stack; AS per stack 7.5% → 4.5% + 0.2%×level; MS 5% → 3.5% + 0.1%×level.",
+      "date": "2026-12-16"
+    }
   },
   "Nolan": {
     "mobility": 3,
@@ -8222,7 +8398,13 @@
       "innate": false,
       "coverage": 0
     },
-    "dataVersion": "V14.0"
+    "dataVersion": "V14.2",
+    "patchChange": {
+      "version": "2.2.38",
+      "status": "NERF",
+      "summary": "Pasif rift 240+140% extra PA → 210+125% extra PA; S1 maksimum 480 → 430.",
+      "date": "2026-12-16"
+    }
   },
   "Novaria": {
     "mobility": 2,
@@ -8380,7 +8562,13 @@
       "innate": false,
       "coverage": 0
     },
-    "dataVersion": "V14.0"
+    "dataVersion": "V14.2",
+    "patchChange": {
+      "version": "2.2.38",
+      "status": "NERF",
+      "summary": "Base PA 120 → 112; S1 base 325–500 → 275–450, total PA 80% → 70%.",
+      "date": "2026-12-16"
+    }
   },
   "Odette": {
     "mobility": 1,
@@ -8562,7 +8750,13 @@
       "innate": false,
       "coverage": 0
     },
-    "dataVersion": "V14.0"
+    "dataVersion": "V14.2",
+    "patchChange": {
+      "version": "2.2.38",
+      "status": "NERF",
+      "summary": "S2 base jab early naik, scaling PA 165% → 80–185%; enhanced 210% → 100–240%; CD S3 15–12 → 18–12 detik.",
+      "date": "2026-12-16"
+    }
   },
   "Pharsa": {
     "mobility": 3,
@@ -8756,7 +8950,13 @@
       "innate": false,
       "coverage": 0
     },
-    "dataVersion": "V14.0"
+    "dataVersion": "V14.2",
+    "patchChange": {
+      "version": "2.2.38",
+      "status": "BUFF",
+      "summary": "Pasif damage 4–6% → 4–8% HP target, shield 8–12% → 8–16% HP sendiri; S1 base mid turun; S3 base 250/375/500 → 250/325/525, bonus HP target 5/7.5/10% → 5/7/10%, regen 50 → 50/70/100.",
+      "date": "2026-12-16"
+    }
   },
   "Popol and Kupa": {
     "mobility": 2,
@@ -9028,8 +9228,8 @@
     "untargetable": false,
     "dashHeavy": true,
     "movement": "dash/lompatan",
-    "threat": "Hop pendek berulang dengan tarik dan sustain",
-    "response": "Jaga jarak dari hook, jangan duel dekat",
+    "threat": "Hop, sustain dan tarikan; CD S3 lebih pendek.",
+    "response": "Jaga jarak dari tarikan dan antisipasi ultimate lebih sering.",
     "ally": "Tarikan dan peel berulang",
     "phase": "mid/teamfight (perkiraan)",
     "review": "Profil taktis, belum audit skill lengkap",
@@ -9059,7 +9259,13 @@
         "ccReliability": 0.88,
         "weight": 1.1,
         "condition": "situasional",
-        "confidence": "heuristik per tipe; durasi belum diverifikasi"
+        "confidence": "heuristik per tipe; durasi belum diverifikasi",
+        "skill": "S3",
+        "cooldown": 24,
+        "cooldownRange": [
+          24,
+          36
+        ]
       },
       {
         "type": "stun",
@@ -9109,7 +9315,13 @@
       "innate": false,
       "coverage": 0
     },
-    "dataVersion": "V14.0"
+    "dataVersion": "V14.2",
+    "patchChange": {
+      "version": "2.2.38",
+      "status": "BUFF",
+      "summary": "S1 tebasan base 280–480 → 250–550, total PA 110% → 120%; gelombang 140–240 → 125–275, PA 55% → 60%; S2 per hit 60–185 +55% PA → 85–185 +35% PA; S3 base 600/900/1200 → 600/825/1200, CD 40–30 → 36–24 detik.",
+      "date": "2026-12-16"
+    }
   },
   "Saber": {
     "mobility": 2,
@@ -9352,7 +9564,13 @@
       "innate": false,
       "coverage": 0
     },
-    "dataVersion": "V14.0"
+    "dataVersion": "V14.2",
+    "patchChange": {
+      "version": "2.2.38",
+      "status": "BUFF",
+      "summary": "S2 base 165–255 → 150–300; S3 maksimum 650 → 700.",
+      "date": "2026-12-16"
+    }
   },
   "Sora": {
     "mobility": 2,
@@ -9461,7 +9679,13 @@
       "innate": false,
       "coverage": 0
     },
-    "dataVersion": "V14.0"
+    "dataVersion": "V14.2",
+    "patchChange": {
+      "version": "2.2.38",
+      "status": "BUFF",
+      "summary": "S1 strike 140–220 → 130–280, lunge 240–440 → 220–500; S3 Thunder ascend 140/170/200 → 120/165/240, strike 60/80/100 +40% PA → 88/121/176 +30% PA; Torrent ascend maksimum 450 → 500, strike 100/125/150 +6% HP → 120/165/240 +5% HP.",
+      "date": "2026-12-16"
+    }
   },
   "Sun": {
     "mobility": 2,
@@ -9534,7 +9758,13 @@
       "innate": false,
       "coverage": 0
     },
-    "dataVersion": "V14.0"
+    "dataVersion": "V14.2",
+    "patchChange": {
+      "version": "2.2.38",
+      "status": "ADJ",
+      "summary": "S1/S2 base 280–480 → 280–580; damage diterima clone 150% → 180%.",
+      "date": "2026-12-16"
+    }
   },
   "Suyou": {
     "mobility": 3,
@@ -9607,7 +9837,13 @@
       "innate": false,
       "coverage": 0
     },
-    "dataVersion": "V14.0"
+    "dataVersion": "V14.2",
+    "patchChange": {
+      "version": "2.2.38",
+      "status": "FIX",
+      "summary": "Perbaikan arah atau lokasi jatuh skill saat cast beruntun.",
+      "date": "2026-12-16"
+    }
   },
   "Terizla": {
     "mobility": 2,
@@ -9692,7 +9928,13 @@
       "innate": false,
       "coverage": 0
     },
-    "dataVersion": "V14.0"
+    "dataVersion": "V14.2",
+    "patchChange": {
+      "version": "2.2.38",
+      "status": "BUFF",
+      "summary": "S2 hit ketiga maksimum 450 → 500; S3 slam maksimum 600 → 700, pull 250 → 300.",
+      "date": "2026-12-16"
+    }
   },
   "Thamuz": {
     "mobility": 2,
@@ -9765,7 +10007,13 @@
       "innate": false,
       "coverage": 0
     },
-    "dataVersion": "V14.0"
+    "dataVersion": "V14.2",
+    "patchChange": {
+      "version": "2.2.38",
+      "status": "BUFF",
+      "summary": "Pasif lava 55+8×level+60% PA → 60+10×level+50% PA; S1 damage kontinu 45–80 → 40–100; S3 burst maksimum 480 → 600, bonus HP 800/1000/1200 → 800/1100/1600, AS 60/80/100% → 50/70/100%.",
+      "date": "2026-12-16"
+    }
   },
   "Tigreal": {
     "mobility": 2,
@@ -9935,7 +10183,13 @@
       "innate": false,
       "coverage": 0
     },
-    "dataVersion": "V14.0"
+    "dataVersion": "V14.2",
+    "patchChange": {
+      "version": "2.2.38",
+      "status": "BUFF",
+      "summary": "S1 base 155–255 → 140–315, magic scaling 30% → 60%; S3 regen 200/300/400 → 200/350/600.",
+      "date": "2026-12-16"
+    }
   },
   "Vale": {
     "mobility": 1,
@@ -10373,7 +10627,13 @@
       "innate": false,
       "coverage": 0
     },
-    "dataVersion": "V14.0"
+    "dataVersion": "V14.2",
+    "patchChange": {
+      "version": "2.2.38",
+      "status": "BUFF",
+      "summary": "Pasif damage weakness 67+3×level → 63+7×level.",
+      "date": "2026-12-16"
+    }
   },
   "X.Borg": {
     "mobility": 2,
@@ -10446,7 +10706,13 @@
       "innate": false,
       "coverage": 0
     },
-    "dataVersion": "V14.0"
+    "dataVersion": "V14.2",
+    "patchChange": {
+      "version": "2.2.38",
+      "status": "BUFF",
+      "summary": "S1 base 25–100 → 60–185, total PA 60% → 40%; S3 fire 90/100/110 +60% extra PA +45% magic → 40/55/80 +40% total PA +40% magic; detonasi true maksimum 700 → 800.",
+      "date": "2026-12-16"
+    }
   },
   "Xavier": {
     "mobility": 1,
@@ -10606,7 +10872,13 @@
       "innate": false,
       "coverage": 0
     },
-    "dataVersion": "V14.0"
+    "dataVersion": "V14.2",
+    "patchChange": {
+      "version": "2.2.38",
+      "status": "FIX",
+      "summary": "Perbaikan arah atau lokasi jatuh skill saat cast beruntun.",
+      "date": "2026-12-16"
+    }
   },
   "Yin": {
     "mobility": 3,
@@ -10776,7 +11048,13 @@
       "innate": false,
       "coverage": 0
     },
-    "dataVersion": "V14.0"
+    "dataVersion": "V14.2",
+    "patchChange": {
+      "version": "2.2.38",
+      "status": "BUFF",
+      "summary": "S1 inner base 220/280/340/400 → 200/260/340/440; S3 bonus HP maksimum 2000 → 2250.",
+      "date": "2026-12-16"
+    }
   },
   "Yve": {
     "mobility": 1,
@@ -11213,6 +11491,118 @@
       "innate": false,
       "coverage": 0
     },
-    "dataVersion": "V14.0"
+    "dataVersion": "V14.2",
+    "patchChange": {
+      "version": "2.2.38",
+      "status": "BUFF",
+      "summary": "Pasif basic 100+80% PA → 100+7×level+60% PA; enhanced hit 80+30% PA → 70+5×level+20% PA, heal 50+20% PA → 50+3×level+15% PA; S1 PA 80% → 60%; S2 base maksimum 450 → 550, PA 60% → 80%; S3 AS 35/45/55% → 35/50/75%.",
+      "date": "2026-12-16"
+    }
+  },
+  "Dori": {
+    "mobility": 1,
+    "access": 0,
+    "escape": 1,
+    "interrupt": 2,
+    "burst": 2,
+    "poke": 2,
+    "setup": 2,
+    "peel": 2,
+    "slowFit": 1,
+    "immunity": false,
+    "untargetable": false,
+    "dashHeavy": false,
+    "movement": "bonus movement speed saat cast; dash tidak disebut dalam patch",
+    "threat": "Ring damage, mark pasif, knockback dekat dan stun area",
+    "response": "Jaga posisi terhadap ring; jangan channel saat terancam stun atau knockback",
+    "ally": "Stun dan slow area untuk setup S2 Gord; knockback dapat menggeser target",
+    "phase": "Belum terverifikasi",
+    "review": "Profil awal 2.2.38; skor, jangkauan dan durasi belum diuji",
+    "protectionProfile": {
+      "ccImmunity": false,
+      "damageImmunity": false,
+      "untargetable": false,
+      "damageReduction": false,
+      "deathImmunity": false,
+      "cleanse": false,
+      "teamCleanse": false,
+      "confidence": "partial; situasional, tidak selalu aktif"
+    },
+    "mobilityProfile": {
+      "freeDash": false,
+      "targetLunge": false,
+      "mixedDash": false
+    },
+    "controlProfile": [
+      {
+        "type": "knockback",
+        "skill": "S1",
+        "interruptsChannel": true,
+        "purifiable": true,
+        "blocksFlicker": true,
+        "ccDuration": null,
+        "ccRange": "dekat",
+        "ccReliability": 0.65,
+        "weight": 1.1,
+        "condition": "Skill mengenai target",
+        "confidence": "Tipe CC dari patch; jangkauan, purify dan reliabilitas estimasi"
+      },
+      {
+        "type": "slow",
+        "skill": "S2",
+        "interruptsChannel": false,
+        "purifiable": true,
+        "blocksFlicker": false,
+        "ccDuration": null,
+        "ccRange": "menengah",
+        "ccReliability": 0.65,
+        "weight": 0.12,
+        "condition": "Skill mengenai target",
+        "confidence": "Tipe CC dari patch; jangkauan, purify dan reliabilitas estimasi"
+      },
+      {
+        "type": "stun",
+        "skill": "S3",
+        "interruptsChannel": true,
+        "purifiable": true,
+        "blocksFlicker": true,
+        "ccDuration": null,
+        "ccRange": "menengah",
+        "ccReliability": 0.65,
+        "weight": 1.2,
+        "condition": "Skill mengenai target",
+        "confidence": "Tipe CC dari patch; jangkauan, purify dan reliabilitas estimasi"
+      }
+    ],
+    "damageProfile": {
+      "types": [
+        "magic"
+      ],
+      "physical": 0,
+      "magic": 1,
+      "true": 0,
+      "burst": 2,
+      "basicAttackDps": 0,
+      "sustainedDps": 1,
+      "confidence": "estimasi draft; bukan damage aktual"
+    },
+    "durabilityProfile": {
+      "hp": 0,
+      "magicDefenseRisk": 0,
+      "shield": 2,
+      "damageReduction": false,
+      "confidence": "estimasi; item lawan tidak diketahui"
+    },
+    "antihealProfile": {
+      "innate": false,
+      "coverage": 0
+    },
+    "dataVersion": "V14.2",
+    "patchChange": {
+      "version": "2.2.38",
+      "status": "NEW",
+      "summary": "Pasif mark dan bonus MS saat cast; S1 knockback dan shield diri; S2 ring damage + slow; S3 ring lebih besar + stun.",
+      "date": "2026-12-16"
+    }
   }
 }
