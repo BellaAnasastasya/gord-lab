@@ -51,20 +51,15 @@ const sum=(team,k)=>team.reduce((v,n)=>v+trait(H.get(n),k),0);
 const esc=(v)=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const heroSlug=s=>s.toLowerCase().replace(/[.'’]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const heroUrls=name=>{
+ const central=H.get(name)?.imageUrls;
+ if(Array.isArray(central)&&central.length)return central;
  const special={
   "Chang'e":"chang27e",
   "Lapu-Lapu":"lapu-lapu",
   "Yi Sun-shin":"yi_sun-shin"
  };
  const filename=special[name]||heroSlug(name).replaceAll('-','_');
- const custom={
-  "Dori":[
-   "https://wsrv.nl/?output=webp&q=75&url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_38_1258_1%2F100_85508d0fc419b16bc58e9e52db4ff44f.png&w=256&we=",
-   "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_38_1258_1/100_85508d0fc419b16bc58e9e52db4ff44f.png"
-  ]
- };
  return [
-  ...(custom[name]||[]),
   `https://raw.githubusercontent.com/Ceplin03/database-mlbb.Mobile-Legends-Bang-Bang/master/images-hero/${filename}.png`,
   `https://mlbbhub.com/images/heroes/${heroSlug(name)}.png`
  ];
@@ -12305,14 +12300,59 @@ byId('deepPanel').addEventListener('toggle',()=>{
  if(byId('deepPanel').open&&!deepListReady){renderDeepList();deepListReady=true;}
 });
 
-// Data is inline: loading covers data checks + image preflight. We never depend on internet for draft scoring.
+// Central hero database; inline data remains the offline bootstrap.
+const CORE_HERO_URL='https://raw.githubusercontent.com/BellaAnasastasya/mlbb-core/main/database-hero.json';
+const CORE_HERO_CACHE='gord-core-hero-schema1:'+CORE_HERO_URL;
+function prepareCore(doc){
+ if(doc?.schemaVersion!==1||typeof doc.patch!=='string'||!doc.heroes||Array.isArray(doc.heroes))throw Error('Schema core tidak valid');
+ const rows=Object.entries(doc.heroes);
+ if(!rows.length||DATA.heroes.some(h=>!Object.hasOwn(doc.heroes,h.name)))throw Error('Roster core tidak lengkap');
+ return rows.map(([name,c])=>{
+  const h=H.get(name),p=deepHeroIntel[name];
+  if(!c||typeof c.role!=='string'||typeof c.kit!=='string'||!Array.isArray(c.cc)||!Array.isArray(c.controlProfile)||!Array.isArray(c.imageUrls)||!['control','damage','healing','protection','engage','special'].every(k=>Array.isArray(c.mechanics?.[k]))||!['physical','magic','true','sustainedDps','basicAttackDps'].every(k=>Number.isFinite(c.damageProfile?.[k]))||!['mobility','access','escape','interrupt','burst','poke','setup','peel'].every(k=>Number.isFinite(c[k]))||!c.protectionProfile||!c.mobilityProfile||!c.durabilityProfile||!c.antihealProfile)throw Error('Profil core tidak valid: '+name);
+  const controls=c.controlProfile.map(x=>{
+   if(typeof x.type!=='string')throw Error('CC tidak valid: '+name);
+   const old=p?.controlProfile.find(y=>y.type===x.type&&(y.skill??null)===(x.skill??null));
+   const weights={slow:.12,immobilize:.65,stun:1.2,knockup:1.25,knockback:1.1,displacement:1.1,pull:1.1,suppress:1.5};
+   return {...x,weight:old?.weight??weights[x.type]??1,ccReliability:old?.ccReliability??.65};
+  });
+  const profile={...c,controlProfile:controls,threat:p?.threat??'Matchup Gord belum diaudit',response:p?.response??'Jaga jarak dan perhatikan CC lawan',ally:p?.ally??'Sinergi Gord belum diaudit',slowFit:p?.slowFit??.65,review:p?.review??'Estimasi awal; belum audit matchup Gord',durabilityProfile:{...c.durabilityProfile,magicDefenseRisk:p?.durabilityProfile?.magicDefenseRisk??0}};
+  const hero={name,role:c.role,kit:c.kit,cc:c.cc,mechanics:{...c.mechanics,estimates:h?.mechanics.estimates??{mobility:c.mobility,dive:c.access,frontline:c.durabilityProfile.hp??0,burst:c.burst,poke:c.poke,zone:0}},traits:h?.traits??{M:c.mobility,D:c.access,B:c.burst,P:c.poke,C:c.interrupt,R:c.peel,T:c.durabilityProfile.hp??0,G:c.damageProfile.magic?2:0},tier:h?.tier??'N/A',proMeta:h?.proMeta??false,imageUrls:c.imageUrls,patchChange:c.patchChange};
+  return {name,hero,profile};
+ });
+}
+function applyCore(doc,rows){
+ DATA.heroes.splice(0,DATA.heroes.length,...rows.map(r=>r.hero));
+ H.clear();for(const key of Object.keys(deepHeroIntel))delete deepHeroIntel[key];
+ for(const r of rows){H.set(r.name,r.hero);deepHeroIntel[r.name]=r.profile;}
+ DATA.patch=doc.patch;DATA.date=doc.updatedAt;DATA.heroCount=rows.length;
+}
+async function syncCoreHero(){
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),8000);
+ try{
+  const res=await fetch(CORE_HERO_URL,{cache:'no-store',signal:ctrl.signal});
+  if(!res.ok)throw Error('HTTP '+res.status);
+  const doc=await res.json(),rows=prepareCore(doc);applyCore(doc,rows);
+  try{localStorage.setItem(CORE_HERO_CACHE,JSON.stringify(doc));}catch(e){}
+  return 'Core online';
+ }catch(e){
+  console.warn('Core network:',e);
+  try{const doc=JSON.parse(localStorage.getItem(CORE_HERO_CACHE));applyCore(doc,prepareCore(doc));return 'Core cached';}catch(e){}
+  return 'Bundled offline';
+ }finally{clearTimeout(timer);}
+}
 (async function boot(){
  const progress=byId('progress'),msg=byId('bootMsg'),skip=byId('skip');
  let entered=false;
  const enter=()=>{if(entered)return;entered=true;document.body.classList.add('ready');};
 
+  msg.textContent='Sinkronisasi MLBB Core…';
+  const source=await syncCoreHero();
+  document.querySelector('.head .ver').textContent=DATA.patch;
+  document.querySelector('.head .sub').textContent=`${DATA.heroes.length} profil hero · 16 item · ${source}`;
+  document.querySelector('#deepPanel summary').textContent=`Database hero individual · ${DATA.heroes.length} profil`;
   skip.onclick=enter;
-  const valid=DATA.heroes.length===134&&Object.keys(I).length===16&&Object.keys(deepHeroIntel).length===134&&DATA.heroes.every(h=>h.kit&&h.role&&h.cc&&h.traits&&h.mechanics&&deepHeroIntel[h.name]?.threat&&deepHeroIntel[h.name]?.response&&deepHeroIntel[h.name]?.ally);
+  const valid=DATA.heroes.length>0&&Object.keys(I).length===16&&Object.keys(deepHeroIntel).length===DATA.heroes.length&&DATA.heroes.every(h=>h.kit&&h.role&&h.cc&&h.traits&&h.mechanics&&deepHeroIntel[h.name]?.threat&&deepHeroIntel[h.name]?.response&&deepHeroIntel[h.name]?.ally);
   if(!valid){msg.textContent='Data hero tidak lengkap';skip.style.display='block';return;}
   if(navigator.onLine===false){
    enter();
