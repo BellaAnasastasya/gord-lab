@@ -45,7 +45,7 @@ function renderTeam(t){
   const n=names[i];return n?`<button type="button" class="slot chosen" data-remove="${i}" title="Hapus ${esc(n)}">${face(heroUrls(n),n)}<span>${esc(n)}</span><b class="x">×</b></button>`:`<span class="slot blank">+</span>`;
  }).join('');
  byId(t+'Slots').querySelectorAll('button[data-remove]').forEach(b=>b.onclick=()=>{
-  selected[t].splice(Number(b.dataset.remove),1); renderTeam('enemy');renderTeam('ally');autoBuild();
+  selected[t].splice(Number(b.dataset.remove),1); renderTeam('enemy');renderTeam('ally');autoBuild(t);
  });
  const isFull=names.length>=limit;
  byId(t+'Search').style.display=isFull?'none':'';
@@ -56,7 +56,7 @@ function renderTeam(t){
  const matchDiv=byId(t+'Matches');
  matchDiv.innerHTML=names.length>=limit?'<div class="tip">Slot penuh. Hapus hero untuk mengganti.</div>':matches.map(h=>`<button type="button" class="suggest" data-name="${esc(h.name)}">${face(heroUrls(h.name),h.name,true)}<span>${esc(h.name)}</span>${h.tier==='S'||h.tier==='A'?`<i class="tier">${h.tier}</i>`:(h.proMeta?'<i class="tier">PRO</i>':'')}</button>`).join('');
  matchDiv.querySelectorAll('button[data-name]').forEach(b=>b.onclick=()=>{
-  names.push(b.dataset.name);byId(t+'Search').value='';renderTeam('enemy');renderTeam('ally');autoBuild();
+  names.push(b.dataset.name);byId(t+'Search').value='';renderTeam('enemy');renderTeam('ally');autoBuild(t);
  });
 }
 ['enemy','ally'].forEach(t=>{byId(t+'Search').addEventListener('input',()=>renderTeam(t));renderTeam(t)});
@@ -83,13 +83,11 @@ function heroIntel(n){
  if(!profile)throw new Error(`Profil taktis tidak ditemukan: ${n}`);
  return profile;
 }
-function analyze(options={}){
+// Enemy-First: the build engine accepts enemy names and build mode only.
+function recommend(en,options={}){
  const excludeWinter=!options.forceWinter;
-
- const en=selected.enemy,al=selected.ally;
  const enemyHeal=sum(en,'H'),enemySustain=sum(en,'S'),enemyVamp=sum(en,'L'),enemyShield=sum(en,'Q');
  const enemyTank=sum(en,'T'),enemyFront=sum(en,'F'),enemyDive=sum(en,'D'),enemyMob=sum(en,'M'),enemyBurst=sum(en,'B'),enemyCC=sum(en,'C'),enemyMagic=sum(en,'G'),enemyPoke=sum(en,'P'),enemyZone=sum(en,'Z');
- const allyCC=sum(al,'C'),allyPeel=sum(al,'R'),allyShield=sum(al,'Q'),allyFront=sum(al,'F'),allyHeal=sum(al,'H');
  const controls=en.flatMap(n=>heroIntel(n).controlProfile.map(c=>({...c,name:n})));
  const ccWeight=c=>{
   const rangeWeight={
@@ -165,24 +163,17 @@ function analyze(options={}){
  const magicDefRisk=en.reduce((total,n)=>total+heroIntel(n).durabilityProfile.magicDefenseRisk,0);
  const penetrationNeed=magicDefRisk+Math.max(0,frontliners-1)*.35;
 
- const enemies=en.map(heroIntel), allies=al.map(heroIntel);
+ const enemies=en.map(heroIntel);
  const synergy=[];
  const pair=(a,b)=>en.includes(a)&&en.includes(b);
  if(en.includes('Angela')&&enemies.some(x=>x.access===3))synergy.push('Musuh: Angela memperkuat diver dengan perlindungan.');
  if(pair('Johnson','Kadita'))synergy.push('Musuh: Johnson + Kadita, engage dan burst area.');
  if(en.some(n=>inGroup(n,'grouping'))&&en.some(n=>['Pharsa','Yve','Odette','Vexana','Xavier'].includes(n)))synergy.push('Musuh: grouping + follow-up damage area.');
  const enemyCombo=synergy.length;
- for(const n of al){const x=heroIntel(n);synergy.push(`${n} + Gord: ${x.ally}`);}
  const enemySetup=en.filter(n=>heroIntel(n).setup>=3);
  const enemyFollow=en.filter(n=>heroIntel(n).burst>=2||heroIntel(n).poke>=2);
  if(enemySetup.some(n=>enemyFollow.some(m=>m!==n)))synergy.push('Musuh: setup CC + follow-up burst/poke; hindari posisi berkelompok.');
- for(const n of en){const x=heroIntel(n);if(x.access>=3&&x.burst>=2&&al.some(m=>heroIntel(m).peel>=3))synergy.push(`${n}: diver berbahaya; peel teman membantu jika berada dekat dan skill siap.`);}
- const antiDash=al.filter(n=>['Khufra','Minsitthar'].includes(n)).length;
- const dashThreat=enemies.reduce((v,x)=>v+(x.access>=2?(x.mobilityProfile.freeDash?1:x.mobilityProfile.targetLunge?.5:0):0),0);
- if(antiDash&&dashThreat)synergy.push('Anti-dash teman membantu melawan diver; bergantung posisi dan cooldown.');
- if(en.includes('Diggie')&&allies.some(x=>x.setup>=3))synergy.push('Diggie musuh dapat menggagalkan setup CC yang bisa dibersihkan.');
- const protection=allies.reduce((v,x)=>v+x.peel*.65,0)+allyFront*.22+allyShield*.25+allyHeal*.2;
- const diveNeed=Math.max(0,enemies.reduce((v,x)=>v+x.access*(.8+x.burst*.18)+x.interrupt*.18,0)+enemyCombo*1.1-protection*.35-Math.min(2,antiDash*dashThreat*.45));
+ const diveNeed=Math.max(0,enemies.reduce((v,x)=>v+x.access*(.8+x.burst*.18)+x.interrupt*.18,0)+enemyCombo*1.1);
  const slowNeed=Math.max(0,enemies.reduce((v,x)=>{
   const p=x.protectionProfile;
   const m=x.mobilityProfile;
@@ -198,7 +189,7 @@ function analyze(options={}){
    *slowFactor
    *targetFactor
    *dashFactor;
- },0)-allyCC*.2);
+ },0));
  const pokeNeed=enemies.reduce((v,x)=>v+x.poke*.65,0);
  const ccNeed=interruptRisk;
  const hardHeal=healNeed>=3.4||sustainProfiles.some(x=>x.heal>=2.8);
@@ -260,7 +251,7 @@ function analyze(options={}){
    damageRisk.physical*.8+
    damageRisk.dps*.7),
 
-  fleeting:15+Math.min(12,allyCC),
+  fleeting:15,
 
   sky:-25
  };
@@ -323,17 +314,17 @@ function analyze(options={}){
   healNeed,rawHealNeed,antihealCoverage,shieldNeed,
   tankNeed,penetrationNeed,reductionRisk,damageRisk,
   interruptRisk,cleanseRisk,lockRisk,diveNeed,slowNeed,
-  protection,enemyCC,enemyMagic,enemyPoke,
+  enemyCC,enemyMagic,enemyPoke,
   hardHeal,hardShield,hardDive,hardTank,hardSlow,
   hardBurst,hardPoke,hardSurvival,burstRisk,
   synergy,ccNeed,pokeNeed,sustainProfiles
  };
- const suppression=en.filter(n=>controls.some(c=>c.name===n&&c.type==='suppress'));
+ const suppression=en.filter(n=>controls.some(c=>c.name===n&&['suppress','suppression'].includes(c.type)));
  const cleanse=en.filter(n=>controls.some(c=>c.name===n&&c.purifiable&&c.blocksFlicker));
- const cleanseSupport=al.some(n=>heroIntel(n).protectionProfile.teamCleanse)?Math.min(1.7,cleanseRisk*.3):0;
- const spellScores={Flicker:3+Math.min(4,diveNeed*.42)+Math.min(4,lockRisk*1.4)+Math.min(1.5,pokeNeed*.2)-Math.min(1,protection*.12),Purify:1+cleanseRisk*1.9-Math.min(2,lockRisk*.65)-cleanseSupport,Aegis:1.5+burstRisk*1.1+Math.min(1.8,(damageRisk.magic+damageRisk.physical+damageRisk.true)*.15)+Math.min(1.4,protection*.15)+enemyCombo*.3-cleanseRisk*.5-lockRisk*.6};
+ const slowPressure=en.filter(n=>controls.some(c=>c.name===n&&c.type==='slow')).length;
+ const spellScores={Flicker:3+Math.min(4,diveNeed*.42)+Math.min(4,lockRisk*1.4)+Math.min(1.5,pokeNeed*.2)+Math.min(1.2,slowPressure*.24),Purify:1+cleanseRisk*1.9-Math.min(2,lockRisk*.65),Aegis:1.5+burstRisk*1.1+Math.min(1.8,(damageRisk.magic+damageRisk.physical+damageRisk.true)*.15)+enemyCombo*.3-cleanseRisk*.5-lockRisk*.6};
  const spell=Object.keys(spellScores).sort((a,b)=>spellScores[b]-spellScores[a])[0];
- const spellReason=spell==='Aegis'?`Counter burst: ${burstThreats.map(x=>x.name).join(', ')||'kombo musuh'}.`:spell==='Purify'?`Counter CC: ${cleanse.join(', ')}.`:suppression.length?`Hindari suppression: ${suppression.join(', ')}.`:'Reposisi dan hindari dive.';
+ const spellReason=spell==='Aegis'?`Counter burst: ${burstThreats.map(x=>x.name).join(', ')||'kombo musuh'}.`:spell==='Purify'?`Counter CC: ${cleanse.join(', ')}.`:suppression.length?`Hindari suppression: ${suppression.join(', ')}.` :slowPressure>=3?'Reposisi sebelum terjebak slow dan dive.':'Reposisi dan hindari dive.';
  const spellTiming=spell==='Aegis'
   ?(en.includes('Harley')
    ?'Hindari kartu S1; aktifkan shield sebelum ledakan damage.'
@@ -343,6 +334,19 @@ function analyze(options={}){
    :'Reposisi sebelum terkunci atau terkena kombo. Jangan menunggu suppression aktif.';
  return {...best,order,boots,second:order[1],emblem:emblemPlan(diagnostics),spell,spellReason,spellTiming,spellScores,signals:diagnostics,scores:S};
 
+}
+// Allied protection and setup affect positioning and combo advice, never the build engine.
+function analyze(options={}){
+ const en=selected.enemy,al=selected.ally;
+ const r=recommend(en,options),synergy=[...r.signals.synergy];
+ const enemies=en.map(heroIntel),allies=al.map(heroIntel);
+ for(const n of al){const x=heroIntel(n);synergy.push(`${n} + Gord: ${x.ally}`);}
+ for(const n of en){const x=heroIntel(n);if(x.access>=3&&x.burst>=2&&allies.some(m=>m.peel>=3))synergy.push(`${n}: diver berbahaya; peel teman membantu jika berada dekat dan skill siap.`);}
+ const antiDash=al.filter(n=>['Khufra','Minsitthar'].includes(n)).length;
+ const dashThreat=enemies.reduce((v,x)=>v+(x.access>=2?(x.mobilityProfile.freeDash?1:x.mobilityProfile.targetLunge?.5:0):0),0);
+ if(antiDash&&dashThreat)synergy.push('Anti-dash teman membantu melawan diver; bergantung posisi dan cooldown.');
+ if(en.includes('Diggie')&&allies.some(x=>x.setup>=3))synergy.push('Diggie musuh dapat menggagalkan setup CC yang bisa dibersihkan.');
+ return {...r,synergy};
 }
 function noteFor(id,a){
  const s=a.signals;
@@ -393,7 +397,7 @@ function build(shouldScroll=true){
  const explain=a.order.map((id,index)=>`<div class="why"><b>${index+1}. ${esc(I[id].name)}</b><span>${esc(noteFor(id,a))}</span><span>${esc(statText(I[id].stats))} · ${esc(I[id].effect??"Efek belum tercatat")}</span></div>`).join('');
  const enemyProfiles=selected.enemy.map(n=>profileChip(n)).join('');
  const allyProfiles=selected.ally.map(n=>profileChip(n)).join('');
- byId('result').innerHTML=`<div class="row-title"><b>Build Item</b><div style="display:flex;align-items:center;white-space:nowrap"><button id="winterToggle" class="linkbtn" type="button" aria-pressed="${winterSelected}" style="color:${winterSelected?'var(--gold)':'var(--blue)'}">Winter</button><span class="tiny">|</span><button id="bootsToggle" class="linkbtn" type="button" aria-pressed="${bootsSold}">${bootsSold?'Pakai sepatu':'Jual sepatu'}</button></div></div><div class="chips"><span class="pill">CDR: ${a.cd}%${a.cd<40?" (target 40% tidak tercapai)":""}</span>${tags(a).map(t=>`<span class="pill">${esc(t)}</span>`).join('')}</div><div class="itemgrid">${a.order.map((id,ix)=>`<div class="item"><span class="num">${ix+1}</span>${images(id)}<b>${esc(I[id].name)}</b><small>${esc(I[id].desc)}</small></div>`).join('')}</div><div class="micro"><b>Emblem:</b> ${esc(a.emblem.name)} · ${esc(a.emblem.names.join(" / "))}</div><div class="profile" style="display:flex;align-items:center;gap:10px">${spellIcon(a.spell)}<div><b>Battle Spell: ${esc(a.spell)}</b><p>${a.spell==='Aegis'?'Lindungi diri dari burst.':a.spell==='Purify'?'Lepas CC yang dapat dibersihkan.':'Reposisi dan hindari dive.'}</p><details><summary>Baca lengkap</summary><p>${esc(a.spellReason)}</p><p>CD dasar: ${esc(CORE.spell.spells[a.spell.toLowerCase()].cooldownSec)} detik · ${esc(CORE.spell.spells[a.spell.toLowerCase()].effect??"Efek belum tercatat")}</p><p><b>Timing:</b> ${esc(a.spellTiming)}</p></details></div></div><details><summary>Atribut emblem & talent (Core)</summary><p>${esc(statText(CORE.emblem.emblems.mage.maxLevelStats))}</p>${a.emblem.ids.map(id=>`<p><b>${esc(CORE.emblem.talents[id].name)}</b>: ${esc(statText(CORE.emblem.talents[id].parameters)||"Parameter belum tercatat")}</p>`).join('')}</details><details><summary>Kenapa pilih item ini?</summary>${explain}</details><details><summary>Analisis hero (${selected.enemy.length} musuh + ${selected.ally.length} teman)</summary><div class="tiny-head">Musuh</div>${enemyProfiles||'<div class="tip">Belum ada hero.</div>'}<div class="tiny-head">Teman</div>${allyProfiles||'<div class="tip">Belum ada hero.</div>'}<div class="tip">Mekanik skill dicatat terpisah dari bobot perkiraan. Bukan pembacaan item musuh secara langsung; rank tier lama tidak otomatis menjadi win rate patch terbaru.</div></details><details><summary>Synergy & counter draft</summary>${a.signals.synergy.map(x=>`<div class="why">${esc(x)}</div>`).join('')||'Belum ada interaksi khusus.'}</details><div class="tip">${winterSelected?'Mode dengan Winter Crown. ':'Mode tanpa Winter Crown. '}${bootsSold?'Sepatu dijual untuk item late game. ':'Magic Boots wajib saat build normal. '}Talisman wajib maksimal item ketiga. Mana sustain diprioritaskan. Prediksi berdasarkan draft Original Server ${esc(DATA.patch)}, bukan kejadian atau item langsung dalam match.</div>`;
+ byId('result').innerHTML=`<div class="row-title"><b>Build Item</b><div style="display:flex;align-items:center;white-space:nowrap"><button id="winterToggle" class="linkbtn" type="button" aria-pressed="${winterSelected}" style="color:${winterSelected?'var(--gold)':'var(--blue)'}">Winter</button><span class="tiny">|</span><button id="bootsToggle" class="linkbtn" type="button" aria-pressed="${bootsSold}">${bootsSold?'Pakai sepatu':'Jual sepatu'}</button></div></div><div class="chips"><span class="pill">CDR: ${a.cd}%${a.cd<40?" (target 40% tidak tercapai)":""}</span>${tags(a).map(t=>`<span class="pill">${esc(t)}</span>`).join('')}</div><div class="itemgrid">${a.order.map((id,ix)=>`<div class="item"><span class="num">${ix+1}</span>${images(id)}<b>${esc(I[id].name)}</b><small>${esc(I[id].desc)}</small></div>`).join('')}</div><div class="micro"><b>Emblem:</b> ${esc(a.emblem.name)} · ${esc(a.emblem.names.join(" / "))}</div><div class="profile" style="display:flex;align-items:center;gap:10px">${spellIcon(a.spell)}<div><b>Battle Spell: ${esc(a.spell)}</b><p>${a.spell==='Aegis'?'Lindungi diri dari burst.':a.spell==='Purify'?'Lepas CC yang dapat dibersihkan.':'Reposisi dan hindari dive.'}</p><details><summary>Baca lengkap</summary><p>${esc(a.spellReason)}</p><p>CD dasar: ${esc(CORE.spell.spells[a.spell.toLowerCase()].cooldownSec)} detik · ${esc(CORE.spell.spells[a.spell.toLowerCase()].effect??"Efek belum tercatat")}</p><p><b>Timing:</b> ${esc(a.spellTiming)}</p></details></div></div><details><summary>Atribut emblem & talent (Core)</summary><p>${esc(statText(CORE.emblem.emblems.mage.maxLevelStats))}</p>${a.emblem.ids.map(id=>`<p><b>${esc(CORE.emblem.talents[id].name)}</b>: ${esc(statText(CORE.emblem.talents[id].parameters)||"Parameter belum tercatat")}</p>`).join('')}</details><details><summary>Kenapa pilih item ini?</summary>${explain}</details><details><summary>Analisis hero (${selected.enemy.length} musuh + ${selected.ally.length} teman)</summary><div class="tiny-head">Musuh</div>${enemyProfiles||'<div class="tip">Belum ada hero.</div>'}<div class="tiny-head">Teman</div>${allyProfiles||'<div class="tip">Belum ada hero.</div>'}<div class="tip">Mekanik skill dicatat terpisah dari bobot perkiraan. Bukan pembacaan item musuh secara langsung; rank tier lama tidak otomatis menjadi win rate patch terbaru.</div></details><details><summary>Synergy & counter draft</summary>${a.synergy.map(x=>`<div class="why">${esc(x)}</div>`).join('')||'Belum ada interaksi khusus.'}</details><div class="tip">${winterSelected?'Mode dengan Winter Crown. ':'Mode tanpa Winter Crown. '}${bootsSold?'Sepatu dijual untuk item late game. ':'Magic Boots wajib saat build normal. '}Talisman wajib maksimal item ketiga. Mana sustain diprioritaskan. Prediksi berdasarkan draft Original Server ${esc(DATA.patch)}, bukan kejadian atau item langsung dalam match.</div>`;
  if(byId('winterToggle'))byId('winterToggle').onclick=()=>{winterSelected=!winterSelected;build(false);};
  if(byId('bootsToggle'))byId('bootsToggle').onclick=()=>{bootsSold=!bootsSold;build(false);};
  if(shouldScroll)byId('result').scrollIntoView({behavior:'smooth',block:'start'});
@@ -406,14 +410,8 @@ function profileChip(name){
  const patch=h.patchChange?`<p><b>Patch ${esc(h.patchChange.version)}:</b> ${esc(h.patchChange.summary)}</p>`:'';
  return `<details class="heroline"><summary>${esc(h.name)} · ${esc(h.role)} · akses ${x.access}/3</summary><div class="profile"><p><b>Kit:</b> ${esc(h.kit)}</p><p><b>Mobilitas:</b> ${esc(x.movement)} · ${x.mobility}/3</p><p><b>Akses backline:</b> ${x.access}/3 · Escape ${x.escape}/3</p><p><b>Ancaman:</b> ${esc(x.threat)}</p><p><b>Interrupt ultimate:</b> ${x.interrupt}/3 · Burst ${x.burst}/3 · Poke ${x.poke}/3</p><p><b>CC:</b> ${esc(h.cc.join(', ')||'tidak tercatat')}</p><p><b>CC vs Gord:</b> ${esc(x.controlProfile.map(c=>`${c.type}: ${c.interruptsChannel?'interrupt':'non-interrupt'}, ${c.purifiable?'Purify':'tidak Purify'}, ${c.blocksFlicker?'blok Flicker':'Flicker tersedia'}, durasi ${c.ccDuration==null?'belum diverifikasi':c.ccDuration+' detik'}, skill ${c.skill??'belum dipetakan'}, reliabilitas estimasi ${c.ccReliability}`).join(' | ')||'tidak tercatat')}</p><p><b>Slow:</b> bobot relatif ${x.slowFit.toFixed(2)} (bukan persentase slow aktual) · ${x.dashHeavy?'Gerak berbasis dash terindikasi':'Tidak diklasifikasi sebagai dash utama'}</p><p><b>Respons Gord:</b> ${esc(x.response)}</p><p><b>Synergy teman:</b> ${esc(x.ally)} · Setup ${x.setup}/3 · Peel ${x.peel}/3</p><p><b>Timing:</b> ${esc(x.phase)}</p><p><b>Proteksi khusus:</b> ${esc(Object.entries(x.protectionProfile).filter(([k,v])=>v===true).map(([k])=>k).join(', ')||'Tidak tercatat')} · ${esc(info||'Tidak tercatat')}</p>${patch}<p class="tip">${esc(x.review)}. Skor adalah estimasi taktis, bukan data pertandingan.</p></div></details>`;
 }
-function autoBuild(){
- winterSelected=false;
- bootsSold=false;
- if(!selected.enemy.length&&!selected.ally.length){
-
-  byId('result').innerHTML='<div class="empty">Pilih hero musuh atau teman untuk melihat build otomatis.</div>';
-  return;
- }
+function autoBuild(side){
+ if(side==='enemy'){winterSelected=false;bootsSold=false;}
  build(false);
 }
 function renderDeepList(){
@@ -484,6 +482,7 @@ async function syncCoreAll(){
   skip.onclick=enter;
   const valid=DATA.heroes.length>0&&Object.keys(I).length===16&&Object.keys(deepHeroIntel).length===DATA.heroes.length&&DATA.heroes.every(h=>h.kit&&h.role&&h.cc&&h.traits&&h.mechanics&&deepHeroIntel[h.name]?.threat&&deepHeroIntel[h.name]?.response&&deepHeroIntel[h.name]?.ally);
   if(!valid){msg.textContent='Data hero tidak lengkap';skip.textContent='Coba lagi';skip.onclick=()=>location.reload();skip.style.display='block';return;}
+  autoBuild();
   if(navigator.onLine===false){
    enter();
    return;

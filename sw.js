@@ -1,4 +1,4 @@
-const CACHE = 'gord-lab-v15.0-full-core-20261217v5';
+const CACHE = 'gord-lab-v15.0-full-core-20261217v6';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
