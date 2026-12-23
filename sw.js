@@ -1,4 +1,4 @@
-const CACHE='gord-lab-shell-v16';
+const CACHE='gord-lab-shell-v17';
 const ART='gord-lab-art-v2';
 const DATA='gord-core-data-v2';
 const LEGACY_DATA='gord-core-data-v1';
