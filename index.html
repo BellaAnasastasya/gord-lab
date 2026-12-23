@@ -573,7 +573,9 @@ async function syncCoreAll(){
   return Object.fromEntries(entries);
  }});
  applyAll(result.data,prepareAll(result.data));
- return (result.source==='network'?(result.cacheSaved?'Core online':'Core online · cache gagal'):result.source==='cache'?'Core cached':'Snapshot bawaan')+' · '+(result.savedAt?new Date(result.savedAt).toLocaleDateString('id-ID'):result.source==='bundled'?'22 Des 2026':'cache lama');
+ const status=result.source==='network'?(result.cacheSaved?'Core online':'Core online · cache gagal'):result.source==='cache'?'Core cached':'Core backup';
+ console.info('Gord Lab Core',{source:result.source,savedAt:result.savedAt,patch:result.data.hero.patch,version:result.data.hero.coreVersion,warning:result.warning});
+ return status;
 }
 (async function boot(){
  const progress=byId('progress'),msg=byId('bootMsg'),skip=byId('skip');
@@ -581,14 +583,31 @@ async function syncCoreAll(){
  const enter=()=>{if(entered)return;entered=true;document.body.classList.add('ready');};
 
   msg.textContent='Sinkronisasi MLBB Core…';
-  let source;try{source=await syncCoreAll();}catch(e){msg.textContent='Core gagal: '+e.message+'. Sambungkan internet lalu coba lagi.';skip.textContent='Coba lagi';skip.style.display='block';skip.onclick=()=>location.reload();return;}
+  let source;try{source=await syncCoreAll();}catch(e){
+    console.error('Gord Lab Core',e);
+    document.querySelector('.head .sub').textContent='Core error · 0/4';
+    document.querySelector('.head .ver').textContent='—';
+    msg.textContent='Core error · 0/4. Sambungkan internet lalu coba lagi.';
+    skip.textContent='Coba lagi';
+    skip.style.display='block';
+    skip.onclick=()=>location.reload();
+    return;
+  }
   renderTeam('enemy');renderTeam('ally');
   document.querySelector('.head .ver').textContent=DATA.patch;
-  document.querySelector('.head .sub').textContent=`${DATA.heroes.length} profil hero · 16 item · ${source}`;
+  document.querySelector('.head .sub').textContent=`${DATA.heroes.length} profil · 16 item · ${source} · 4/4`;
   document.querySelector('#deepPanel summary').textContent=`Database hero individual · ${DATA.heroes.length} profil`;
   skip.onclick=enter;skip.style.display='block';
   const valid=DATA.heroes.length>0&&Object.keys(I).length===16&&Object.keys(deepHeroIntel).length===DATA.heroes.length&&DATA.heroes.every(h=>h.kit&&h.role&&h.cc&&h.traits&&h.mechanics&&deepHeroIntel[h.name]?.threat&&deepHeroIntel[h.name]?.response&&deepHeroIntel[h.name]?.ally);
-  if(!valid){msg.textContent='Data hero tidak lengkap';skip.textContent='Coba lagi';skip.onclick=()=>location.reload();skip.style.display='block';return;}
+  if(!valid){
+    document.querySelector('.head .sub').textContent='Core error · 0/4';
+    document.querySelector('.head .ver').textContent='—';
+    msg.textContent='Core error · 0/4. Data tidak lengkap.';
+    skip.textContent='Coba lagi';
+    skip.onclick=()=>location.reload();
+    skip.style.display='block';
+    return;
+  }
   autoBuild();
   if(navigator.onLine===false){
    enter();
