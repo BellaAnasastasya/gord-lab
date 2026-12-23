@@ -1,37 +1,37 @@
-const CACHE = 'gord-lab-v15.0-full-core-20261217v6';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
-self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
-});
-self.addEventListener('activate', event => {
-  event.waitUntil(Promise.all([
-    caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('gord-lab-') && k !== CACHE).map(k => caches.delete(k)))),
-    self.clients.claim()
-  ]));
-});
-self.addEventListener('fetch', event => {
-  const request = event.request;
-  if (request.method !== 'GET') return;
-  const url = new URL(request.url);
-  if (request.mode === 'navigate') {
-    event.respondWith(fetch(request).then(response => {
-      if (response.ok) { const copy = response.clone(); caches.open(CACHE).then(cache => cache.put('./index.html', copy)); }
-      return response;
-    }).catch(() => caches.match('./index.html')));
-    return;
+const CACHE='gord-lab-shell-v16';
+const ART='gord-lab-art-v2';
+const DATA='gord-core-data-v2';
+const LEGACY_DATA='gord-core-data-v1';
+const SHELL=['./index.html','./database-loader.js?v=16','./manifest.webmanifest','./core-fallback/database-hero.json','./core-fallback/database-item.json','./core-fallback/database-emblem.json','./core-fallback/database-spell.json'];
+const ICONS=['./icon-180.png','./icon-192.png','./icon-512.png'];
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+  const cache=await caches.open(CACHE);
+  // Required app files must all succeed. Existing repository icons are optional for installation.
+  await cache.addAll(SHELL.map(url=>new Request(new URL(url,self.registration.scope),{cache:'reload'})));
+  await Promise.allSettled(ICONS.map(url=>cache.add(new Request(new URL(url,self.registration.scope),{cache:'reload'}))));
+  await self.skipWaiting();
+})()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+  const keys=await caches.keys();
+  // Preserve last-known-good data across shell upgrades; migrate on successful remote fetch.
+  await Promise.all(keys.filter(k=>((k.startsWith('gord-lab-shell-')||k.startsWith('gord-lab-v15.'))&&k!==CACHE)||(k.startsWith('gord-lab-art-')&&k!==ART)).map(k=>caches.delete(k)));
+  await self.clients.claim();
+})()));
+self.addEventListener('fetch',e=>{
+  const r=e.request;if(r.method!=='GET')return;
+  const same=new URL(r.url).origin===self.location.origin;
+  if(r.mode==='navigate'&&same){
+    e.respondWith((async()=>{const cache=await caches.open(CACHE);try{const res=await fetch(r);if(res.ok){await cache.put('./index.html',res.clone());return res;}return await cache.match('./index.html')||res;}catch{return await cache.match('./index.html')||Response.error();}})());return;
   }
-  // Cache-first image assets including third-party cross-origin opaque responses.
-  if (request.destination === 'image') {
-    event.respondWith(caches.match(request).then(hit => hit || fetch(request).then(response => {
-      if (response.ok || response.type === 'opaque') {
-        const copy = response.clone();
-        caches.open(CACHE).then(cache => cache.put(request, copy)).catch(() => {});
-      }
-      return response;
-    })));
-    return;
-  }
-  if (url.origin === self.location.origin) {
-    event.respondWith(caches.match(request).then(hit => hit || fetch(request)));
+  // Cross-origin Core requests stay network-only; loader caches the validated whole bundle.
+  if(!same&&r.destination!=='image')return;
+  if(same||r.destination==='image'){
+    e.respondWith((async()=>{
+      const c=await caches.open(r.destination==='image'?ART:CACHE);
+      const hit=await c.match(r);if(hit)return hit;
+      const res=await fetch(r);
+      if(res.ok||res.type==='opaque')try{await c.put(r,res.clone());}catch{}
+      return res;
+    })());
   }
 });

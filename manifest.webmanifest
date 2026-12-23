@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Gord Lab V15.0",
+  "name": "Gord Lab V16 — Adaptive Sustained Damage",
   "short_name": "Gord Lab",
-  "description": "Generator build Gord berdasarkan draft hero, bisa offline setelah aset tersimpan.",
+  "description": "Gord Lab: multi-hit, true damage, CDR, mana sustain dan counter draft; Core dengan snapshot offline.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
