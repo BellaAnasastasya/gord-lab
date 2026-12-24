@@ -1,8 +1,8 @@
-const CACHE='gord-lab-shell-v17';
+const CACHE='gord-lab-shell-v18';
 const ART='gord-lab-art-v2';
 const DATA='gord-core-data-v2';
 const LEGACY_DATA='gord-core-data-v1';
-const SHELL=['./index.html','./database-loader.js?v=16','./manifest.webmanifest','./core-fallback/database-hero.json','./core-fallback/database-item.json','./core-fallback/database-emblem.json','./core-fallback/database-spell.json'];
+const SHELL=['./index.html','./database-loader.js?v=16','./manifest.webmanifest'];
 const ICONS=['./icon-180.png','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const cache=await caches.open(CACHE);
